@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הכתובת, הדרך והמחסום · אנה אשכנזי</title>
+
+<!-- Brand fonts: Frank Ruhl Libre = Hebrew serif display, Assistant = Hebrew body, Bellefair = the one Latin quote -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Assistant:wght@300;400;500;600;700&family=Bellefair&display=swap">
+
+<style>
+/* ===========================================================
+   THEME — Compass / Anna brand tokens (sage greens)
+   =========================================================== */
+:root{
+    --bg:#f6f1ec; --cream-soft:#faf6f1; --ink:#222d35; --muted:#5e6468;
+    --line:#e2dbd1; --sage:#8fa69a; --sage-deep:#6f8479; --champ:#cec0b0;
+    --stage-bg:#19211d; --slide-bg:transparent;
+    --font-display:'Frank Ruhl Libre', serif;
+    --font-body:'Assistant', sans-serif;
+    --font-latin:'Bellefair', serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --ease-inout:cubic-bezier(.7,0,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ===========================================================
+   FIXED 16:9 STAGE — mandatory base (from viewport-base.css)
+   =========================================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff);}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff);}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;}
+img,video,canvas,svg{max-width:100%;max-height:100%;}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;}
+@media print{
+    html,body{width:1920px;height:auto;overflow:visible;background:#fff;}
+    .deck-viewport{position:static;overflow:visible;background:#fff;}
+    .deck-stage{position:static;width:auto;height:auto;transform:none !important;background:none;}
+    .slide{position:relative;display:block !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;width:1920px;height:1080px;break-after:page;page-break-after:always;}
+    .slide:last-child{break-after:auto;page-break-after:auto;}
+    .deck-controls{display:none !important;}
+}
+@media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.2s !important;}
+}
+
+/* ===========================================================
+   SLIDE BACKGROUNDS — two brand textures.
+   Cream texture = regular content slides.
+   Sage texture  = main / headline slides (title, dividers,
+                   numbers, quote, thank-you).
+   =========================================================== */
+.deck-stage{background:var(--cream-soft) url("images/bg-cream.png") center/cover no-repeat;color:var(--ink);font-family:var(--font-body);}
+.slide{background:var(--cream-soft) url("images/bg-cream.png") center/cover no-repeat;}
+/* main / headline slides (title, dividers, numbers, quote, thank-you) use the
+   original warm-cream gradient — reverted from the sage texture */
+.slide.hero,.slide.divider,.slide.quote,.slide.numero{background:
+    radial-gradient(circle at 78% 22%, rgba(143,166,154,.20), transparent 46%),
+    radial-gradient(circle at 16% 84%, rgba(206,192,176,.26), transparent 50%),
+    linear-gradient(160deg, var(--cream-soft) 0%, var(--bg) 60%, #efe7dd 100%);}
+
+/* ===========================================================
+   BETWEEN-SLIDES TRANSITION — calm cross-dissolve with depth.
+   Leaving slide fades + drifts back; incoming settles in from
+   a touch larger. No curtains, no sweeps.
+   =========================================================== */
+.slide{transform:scale(1.025);transition:opacity .85s var(--ease), transform 1s var(--ease), visibility 0s linear .85s;}
+.slide.active,.slide.visible{transform:scale(1);transition:opacity .85s var(--ease), transform 1.1s var(--ease), visibility 0s;}
+
+/* ===========================================================
+   PER-SLIDE ENTRANCE — staggered reveals (re-fire on .active)
+   =========================================================== */
+.reveal,.stagger>*{opacity:0;transform:translateY(32px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:var(--d,0s);}
+.reveal.rev-right{transform:translateX(48px);}
+.reveal.rev-scale{transform:scale(.82);}
+.reveal.rev-blur{transform:none;filter:blur(16px);}
+.slide.active .reveal,.slide.active .stagger>*{opacity:1;transform:none;filter:none;}
+.stagger>*:nth-child(1){transition-delay:.15s;}
+.stagger>*:nth-child(2){transition-delay:.30s;}
+.stagger>*:nth-child(3){transition-delay:.45s;}
+.stagger>*:nth-child(4){transition-delay:.60s;}
+.stagger>*:nth-child(5){transition-delay:.75s;}
+.stagger>*:nth-child(6){transition-delay:.90s;}
+.stagger>*:nth-child(7){transition-delay:1.05s;}
+.stagger>*:nth-child(8){transition-delay:1.20s;}
+
+/* ===========================================================
+   SHARED LAYOUT + TYPE ATOMS  (authored at 1920×1080)
+   =========================================================== */
+.slide-content{position:relative;z-index:2;width:100%;height:100%;padding:110px 150px;display:flex;flex-direction:column;justify-content:center;}
+.slide-content.center{align-items:center;text-align:center;}
+/* principle slides (6-10): pin the number + headline to a fixed top position so
+   they line up exactly across slides, regardless of the scene height below */
+.principle .slide-content{justify-content:flex-start;padding-top:120px;}
+
+.kicker{font-family:var(--font-display);font-weight:500;font-size:24px;letter-spacing:.42em;color:var(--sage-deep);margin-bottom:28px;}
+.kicker::before{content:"";display:inline-block;width:46px;height:1.5px;background:var(--sage-deep);vertical-align:middle;margin-left:18px;opacity:.7;}
+
+.h-title{font-family:var(--font-display);font-weight:500;line-height:1.08;color:var(--ink);font-size:92px;letter-spacing:-.5px;}
+.h-title em{font-style:normal;color:var(--sage-deep);}
+.h-mid{font-family:var(--font-display);font-weight:500;font-size:64px;line-height:1.14;color:var(--ink);}
+.h-sub{font-family:var(--font-display);font-weight:300;font-size:40px;color:var(--sage-deep);margin-top:18px;}
+.lead{font-size:38px;font-weight:400;line-height:1.5;color:var(--ink);max-width:1350px;}
+.lead.soft{color:var(--muted);font-size:34px;}
+.anchor{font-family:var(--font-display);font-style:italic;font-weight:400;font-size:46px;color:var(--sage-deep);}
+
+.chips{display:flex;flex-wrap:wrap;gap:22px;}
+.chips.center{justify-content:center;}
+.chip{font-family:var(--font-body);font-weight:500;font-size:30px;color:var(--ink);background:var(--cream-soft);border:1.5px solid var(--line);border-radius:999px;padding:18px 38px;box-shadow:0 8px 24px rgba(34,45,53,.05);transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;}
+.chip:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(111,132,121,.16);border-color:var(--sage);}
+
+/* ----- shopping-cart scene (slide 7): tags physically drop into the cart ----- */
+/* cart is ~50% of its first size; tags are JS-driven rigid bodies (gravity,
+   wall/corner bounce, stacking) — see the physics block in the script. */
+.cart-scene{position:relative;width:380px;height:480px;margin:18px auto 0;animation:cartRoll 5.5s ease-in-out infinite;transform-origin:50% 92%;}
+.cart-art{position:absolute;left:20px;bottom:0;width:340px;height:300px;filter:drop-shadow(0 14px 20px rgba(111,132,121,.22));}
+.cart-art .frame{fill:none;stroke:var(--sage-deep);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;}
+.cart-art .mesh{fill:none;stroke:var(--sage);stroke-width:4;stroke-linecap:round;opacity:.5;}
+.cart-art .wheel{fill:var(--cream-soft);stroke:var(--sage-deep);stroke-width:9;}
+.cart-art .hub{fill:var(--sage-deep);}
+.cart-items{position:absolute;inset:0;z-index:2;pointer-events:none;}
+.cart-items .chip{position:absolute;left:0;top:0;will-change:transform;opacity:0;font-size:19px;font-weight:600;padding:8px 18px;border-radius:999px;background:var(--cream-soft);border:1.5px solid var(--sage);box-shadow:0 7px 16px rgba(111,132,121,.2);white-space:nowrap;transform-origin:50% 50%;pointer-events:auto;}
+@keyframes cartRoll{0%,100%{transform:translateX(0) rotate(0);}25%{transform:translateX(-6px) rotate(-.5deg);}75%{transform:translateX(6px) rotate(.5deg);}}
+
+.qlist{display:flex;flex-direction:column;gap:22px;margin-top:14px;}
+.qrow{display:flex;align-items:center;gap:22px;font-size:34px;color:var(--ink);}
+.qrow::before{content:"";flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 6px rgba(143,166,154,.18);}
+
+/* slide 10 — the four questions laid out as a 2×2 grid of boxes */
+.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;width:100%;max-width:1180px;margin:36px auto 0;}
+.qbox{display:flex;align-items:center;gap:22px;text-align:right;font-size:34px;color:var(--ink);background:var(--cream-soft);border:1.5px solid var(--line);border-radius:22px;padding:34px 40px;box-shadow:0 10px 28px rgba(34,45,53,.06);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;}
+.qbox:hover{transform:translateY(-5px);border-color:var(--sage);box-shadow:0 18px 40px rgba(111,132,121,.18);}
+.qbox::before{content:"";flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 6px rgba(143,166,154,.18);}
+
+.apply-practice .slide-content{justify-content:center;align-items:center;}
+.apply-orbit{position:relative;width:1320px;height:780px;margin:-45px auto 0;}
+.apply-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:300px;border-radius:50%;background:var(--sage);color:var(--cream-soft);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-display);font-size:54px;line-height:1.05;box-shadow:0 24px 60px rgba(111,132,121,.36);z-index:2;}
+.apply-item{position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));width:310px;height:225px;background:var(--cream-soft);border:1.5px solid var(--line);border-radius:22px;padding:28px 26px;box-shadow:0 12px 32px rgba(34,45,53,.07);display:flex;flex-direction:column;align-items:flex-start;text-align:right;transform:translate(-50%,-50%);animation:apply-float 6.5s ease-in-out infinite;animation-delay:var(--float-delay,0s);transition:border-color .3s,box-shadow .3s;}
+.apply-item:hover{border-color:var(--sage);box-shadow:0 18px 40px rgba(111,132,121,.16);}
+.apply-item.p1{--x:264px;--y:-315px;--float-delay:-.2s;}
+.apply-item.p2{--x:-264px;--y:-315px;--float-delay:-1.5s;}
+.apply-item.p3{--x:373px;--y:174px;--float-delay:-2.8s;}
+.apply-item.p4{--x:-373px;--y:174px;--float-delay:-4.1s;}
+.apply-item.p5{--x:0px;--y:410px;--float-delay:-5.4s;}
+@keyframes apply-float{
+    0%,100%{transform:translate(-50%,-50%) translateY(0);}
+    50%{transform:translate(-50%,-50%) translateY(-12px);}
+}
+.apply-num{font-family:var(--font-display);font-size:54px;line-height:1;color:var(--sage);margin-bottom:16px;}
+.apply-title{font-family:var(--font-display);font-size:32px;line-height:1.1;color:var(--ink);margin-bottom:16px;}
+.apply-q{font-size:25px;line-height:1.35;color:var(--muted);}
+
+.cards{display:grid;gap:34px;width:100%;}
+.cards.c3{grid-template-columns:repeat(3,1fr);}
+.card{background:var(--cream-soft);border:1.5px solid var(--line);border-radius:26px;padding:46px 42px;box-shadow:0 18px 44px rgba(34,45,53,.07);position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s,border-color .35s;}
+.card:hover{transform:translateY(-8px);box-shadow:0 26px 60px rgba(111,132,121,.2);border-color:var(--sage);}
+.card::after{content:"";position:absolute;top:0;right:0;width:100%;height:5px;background:linear-gradient(90deg,var(--sage),var(--champ));transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease);}
+.card:hover::after{transform:scaleX(1);}
+.card .c-idx{font-family:var(--font-display);font-size:54px;color:var(--sage);line-height:1;margin-bottom:16px;}
+.card .c-h{font-family:var(--font-display);font-weight:500;font-size:40px;color:var(--ink);margin-bottom:14px;}
+.card .c-p{font-size:27px;line-height:1.5;color:var(--muted);}
+.card--sage{background:var(--sage) url("images/bg-sage.png") center/cover no-repeat;border-color:var(--sage-deep);box-shadow:0 18px 44px rgba(111,132,121,.3);}
+.card--sage:hover{border-color:var(--sage-deep);}
+.card--sage .c-idx{color:#fff;opacity:.85;}
+.card--sage .c-h{color:#fff;}
+.card--sage .c-p{color:rgba(255,255,255,.9);}
+
+/* slide 4 — the journey: car drives the road and lights up each pinned card */
+.drive-scene{position:relative;width:100%;height:470px;margin-top:30px;}
+/* road across the bottom; dashes scroll right so the car reads as moving left */
+.drive-scene .road{position:absolute;left:0;right:0;bottom:0;height:46px;border-radius:999px;background:#4a4f55;box-shadow:inset 0 4px 14px rgba(0,0,0,.18);overflow:hidden;}
+.drive-scene .road::before{content:"";position:absolute;top:50%;left:0;right:0;height:5px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(250,246,241,.9) 0 42px,transparent 42px 84px);background-size:84px 5px;animation:road-dash .5s linear infinite;}
+@keyframes road-dash{to{background-position:84px 0;}}
+/* car drives right→left, pausing under each pin; bobs the whole way */
+.drive-scene .car-img{position:absolute;left:94%;bottom:16px;height:104px;width:auto;transform:translateX(-50%);z-index:4;filter:drop-shadow(0 14px 12px rgba(0,0,0,.22));}
+.slide.active .drive-scene .car-img{animation:car-bob 1s ease-in-out infinite, drive-journey 11s var(--ease-inout) forwards;}
+@keyframes car-bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(0);}25%{transform:translateX(-50%) translateY(-3px) rotate(-.5deg);}75%{transform:translateX(-50%) translateY(2px) rotate(.5deg);}}
+@keyframes drive-journey{0%{left:94%;}13%{left:75%;}24%{left:75%;}41%{left:50%;}52%{left:50%;}69%{left:25%;}80%{left:25%;}100%{left:6%;}}
+/* station = a card pinned down to a point on the road */
+.drive-scene .station{position:absolute;left:var(--x);top:0;bottom:0;transform:translateX(-50%);width:340px;display:flex;flex-direction:column;align-items:center;z-index:2;}
+.drive-scene .stem{width:3px;flex:1;background:repeating-linear-gradient(to bottom,var(--line) 0 8px,transparent 8px 16px);}
+.drive-scene .pin{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--line);margin-bottom:13px;box-shadow:0 4px 10px rgba(0,0,0,.15);}
+/* the card — white until the car arrives, then sage green */
+.drive-scene .step-card{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:30px;color:var(--ink);box-shadow:0 16px 40px rgba(34,45,53,.08);text-align:center;}
+.drive-scene .step-card .c-idx{font-family:var(--font-display);font-size:46px;line-height:1;margin-bottom:8px;color:currentColor;opacity:.5;}
+.drive-scene .step-card .c-h{font-family:var(--font-display);font-weight:500;font-size:38px;margin-bottom:10px;color:currentColor;}
+.drive-scene .step-card .c-p{font-size:25px;line-height:1.45;color:currentColor;opacity:.72;}
+/* light-up timing matches the car arriving at each pin */
+.slide.active .station.s1 .step-card,.slide.active .station.s1 .pin{animation:lightUp1 11s var(--ease) forwards;}
+.slide.active .station.s2 .step-card,.slide.active .station.s2 .pin{animation:lightUp2 11s var(--ease) forwards;}
+.slide.active .station.s3 .step-card,.slide.active .station.s3 .pin{animation:lightUp3 11s var(--ease) forwards;}
+@keyframes lightUp1{0%,12%{background:#fff;border-color:var(--line);color:var(--ink);}15%{background:var(--sage);border-color:var(--sage-deep);color:#fff;transform:scale(1.05);}19%,100%{background:var(--sage);border-color:var(--sage-deep);color:#fff;}}
+@keyframes lightUp2{0%,40%{background:#fff;border-color:var(--line);color:var(--ink);}43%{background:var(--sage);border-color:var(--sage-deep);color:#fff;transform:scale(1.05);}47%,100%{background:var(--sage);border-color:var(--sage-deep);color:#fff;}}
+@keyframes lightUp3{0%,68%{background:#fff;border-color:var(--line);color:var(--ink);}71%{background:var(--sage);border-color:var(--sage-deep);color:#fff;transform:scale(1.05);}75%,100%{background:var(--sage);border-color:var(--sage-deep);color:#fff;}}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;width:128px;height:128px;border-radius:50%;background:var(--sage);color:var(--cream-soft);font-family:var(--font-display);font-size:64px;line-height:1;box-shadow:0 16px 40px rgba(111,132,121,.35);flex:0 0 auto;}
+
+.examples{display:flex;flex-direction:column;gap:20px;max-width:1320px;}
+.exrow{display:flex;gap:24px;align-items:flex-start;font-size:31px;line-height:1.45;background:var(--cream-soft);border:1.5px solid var(--line);border-radius:20px;padding:26px 34px;}
+.exrow .tag{font-family:var(--font-display);font-size:26px;font-weight:700;flex:0 0 auto;padding:4px 18px;border-radius:999px;}
+.exrow.bad .tag{color:#9a6b5a;background:rgba(154,107,90,.12);}
+.exrow.good .tag{color:var(--sage-deep);background:rgba(143,166,154,.18);}
+.exrow.bad{opacity:.85;}
+.exrow.good{border-color:var(--sage);box-shadow:0 12px 30px rgba(143,166,154,.14);}
+.exrow .tx{color:var(--ink);}
+
+.blist{display:flex;flex-direction:column;gap:24px;max-width:1320px;}
+.brow{display:flex;align-items:flex-start;gap:24px;font-size:36px;line-height:1.4;color:var(--ink);}
+.brow .bk{font-family:var(--font-display);font-size:34px;color:var(--sage);flex:0 0 auto;line-height:1.3;}
+
+/* ===========================================================
+   TITLE SLIDE — a few small ambient accents (plays while on TV)
+   Scoped to .title-slide so it never touches other slides.
+   =========================================================== */
+.ambient{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+/* small soft dots that gently bob (like the top-right one) */
+.ambient .pulse{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--champ);box-shadow:0 0 0 10px rgba(206,192,176,.18);animation:pulseBob 7s ease-in-out infinite;}
+.ambient .pulse.p1{right:16%;top:24%;}
+.ambient .pulse.p2{left:12%;top:32%;background:var(--sage);box-shadow:0 0 0 10px rgba(143,166,154,.18);animation-duration:8.5s;animation-delay:-2s;}
+.ambient .pulse.p3{right:24%;bottom:20%;width:14px;height:14px;background:var(--sage-deep);box-shadow:0 0 0 9px rgba(111,132,121,.16);animation-duration:6s;animation-delay:-4s;}
+@keyframes pulseBob{0%,100%{transform:translateY(0);opacity:.7;}50%{transform:translateY(-22px);opacity:1;}}
+
+/* Title / closing hero */
+.hero .slide-content{align-items:center;text-align:center;}
+.hero h1{font-family:var(--font-display);font-weight:500;font-size:132px;line-height:1.04;color:var(--ink);letter-spacing:-1px;}
+.hero h1 .sep,.hero .tagline .sep{color:var(--sage);font-weight:700;}
+.hero .tagline{font-family:var(--font-display);font-weight:300;font-size:42px;color:var(--sage-deep);margin-top:40px;max-width:1350px;}
+
+/* Slide 2 — meet Anna: portrait centered, specialties as brainstorm bubbles */
+.meet .slide-content{align-items:center;justify-content:center;text-align:center;padding:60px;}
+.meet .meet-head{font-family:var(--font-display);font-weight:500;font-size:56px;color:var(--ink);}
+.meet .orbit{position:relative;width:1180px;height:720px;margin:2px 0;}
+.meet .connectors{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1;}
+.meet .connectors line{stroke:var(--sage);stroke-width:2;stroke-dasharray:5 11;opacity:0;stroke-linecap:round;animation:cdraw .8s var(--ease) forwards;}
+.slide.active .connectors line{opacity:.5;}
+.meet .ring{position:absolute;left:50%;top:50%;width:486px;height:486px;border-radius:50%;border:2px dashed var(--sage);opacity:.32;transform:translate(-50%,-50%);animation:spin 80s linear infinite;z-index:1;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.meet .portrait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);width:400px;height:400px;border-radius:50%;background:linear-gradient(160deg,var(--sage),var(--sage-deep));background-size:cover;background-position:center top;border:10px solid var(--cream-soft);box-shadow:0 30px 70px rgba(111,132,121,.4),0 0 0 2px var(--sage);z-index:3;opacity:0;transition:opacity .8s var(--ease),transform .9s var(--ease);}
+.slide.active .portrait{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.meet .bubble{position:absolute;transform:translate(-50%,-50%) scale(.5);background:var(--cream-soft);border:1.5px solid var(--line);border-radius:999px;padding:18px 38px;font-family:var(--font-body);font-weight:600;font-size:31px;color:var(--ink);box-shadow:0 16px 38px rgba(34,45,53,.12);white-space:nowrap;z-index:4;opacity:0;transition:opacity .55s var(--ease),transform .55s var(--ease);transition-delay:var(--d,0s);}
+.meet .bubble::before{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 5px rgba(143,166,154,.2);left:50%;bottom:-7px;transform:translateX(-50%);}
+.slide.active .bubble{opacity:1;transform:translate(-50%,-50%) scale(1);animation:bob 6s ease-in-out infinite;animation-delay:calc(var(--d,0s) + .6s);}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%) translateY(0);}50%{transform:translate(-50%,-50%) translateY(-13px);}}
+@keyframes cdraw{from{stroke-dashoffset:340;}to{stroke-dashoffset:0;}}
+.meet .meet-line{font-size:32px;color:var(--muted);max-width:1150px;}
+
+/* Electric gate (מחסום) — flickering barrier above a headline */
+.egate{width:360px;margin-bottom:30px;}
+.egate svg{width:100%;height:auto;overflow:visible;}
+.egate .post{fill:var(--sage-deep);}
+.egate .rail{fill:none;stroke:var(--sage-deep);stroke-width:6;stroke-linecap:round;}
+.egate .cap{fill:var(--sage);animation:capGlow 1.4s ease-in-out infinite;}
+.egate .bolt{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 7px rgba(206,192,176,.95)) drop-shadow(0 0 14px rgba(143,166,154,.75));}
+.egate .b1{animation:zap 1.4s steps(1,end) infinite;}
+.egate .b2{animation:zap 1.4s steps(1,end) infinite .7s;}
+@keyframes zap{0%,8%{opacity:0;}10%,15%{opacity:1;}17%,22%{opacity:.18;}24%,30%{opacity:1;}32%,100%{opacity:0;}}
+@keyframes capGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(143,166,154,.5));}14%,30%{filter:drop-shadow(0 0 13px rgba(206,192,176,1));}}
+
+/* Section divider */
+.divider .slide-content{align-items:flex-start;}
+.divider .sec-title{font-family:var(--font-display);font-weight:500;font-size:128px;line-height:1.04;color:var(--ink);}
+.divider .sec-sub{font-family:var(--font-display);font-weight:300;font-size:48px;color:var(--sage-deep);margin-top:24px;}
+.slide-img{position:absolute;inset:0;background-size:cover;background-position:center;z-index:1;mix-blend-mode:multiply;}
+
+/* Numerology number slide — just the digit, as in the source */
+.numero .slide-content{align-items:center;text-align:center;}
+.numero .n-label{font-family:var(--font-display);font-weight:400;font-size:46px;letter-spacing:.32em;color:var(--sage-deep);margin-bottom:6px;}
+.numero .numeral{font-family:var(--font-display);font-weight:300;font-size:600px;line-height:.82;background:linear-gradient(150deg,var(--sage),var(--sage-deep) 55%,var(--champ));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 24px 50px rgba(111,132,121,.28));animation:numFloat 7s ease-in-out infinite;}
+@keyframes numFloat{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-26px) rotate(-1.2deg);}}
+/* numerology detail slides — big numeral + per-number profile */
+.numero.num-detail .slide-content{flex-direction:row-reverse;align-items:center;text-align:right;gap:70px;padding:90px 130px;}
+.numero.num-detail .nd-num{flex:0 0 26%;display:flex;flex-direction:column;align-items:center;}
+.numero.num-detail .nd-num .n-label{font-size:38px;margin-bottom:0;}
+.numero.num-detail .numeral{font-size:400px;}
+.numero.num-detail .nd-body{flex:1 1 auto;display:flex;flex-direction:column;gap:15px;direction:rtl;}
+.nd-row{background:var(--cream-soft);border:1.5px solid var(--line);border-right:5px solid var(--sage);border-radius:18px;padding:16px 28px;box-shadow:0 9px 24px rgba(34,45,53,.05);}
+.nd-row .nd-tag{display:block;font-family:var(--font-display);font-weight:500;font-size:23px;color:var(--sage-deep);margin-bottom:5px;}
+.nd-row .nd-tx{font-size:24px;line-height:1.42;color:var(--ink);}
+.nd-row.nd-stop{border-right-color:var(--champ);background:linear-gradient(120deg,var(--cream-soft),#f3ece2);}
+.nd-row.nd-stop .nd-tag{color:#b08a4f;}
+
+/* quote slide */
+.quote .slide-content{align-items:center;text-align:center;}
+.quote .qbig{font-family:var(--font-latin);font-size:120px;line-height:1.1;color:var(--ink);letter-spacing:.5px;max-width:1550px;}
+.quote .qtr{font-family:var(--font-display);font-weight:300;font-size:48px;color:var(--sage-deep);margin-top:38px;}
+.quote .qbut{margin-top:56px;font-family:var(--font-display);font-style:italic;font-size:64px;color:var(--ink);}
+
+/* calc chips for birthday slide */
+.calc{display:flex;gap:30px;flex-wrap:wrap;margin-top:6px;}
+.calc .cbox{background:var(--cream-soft);border:1.5px solid var(--line);border-radius:22px;padding:28px 38px;font-size:30px;color:var(--ink);}
+.calc .cbox b{font-family:var(--font-display);color:var(--sage-deep);font-size:40px;}
+.fate-box{margin-top:34px;max-width:1480px;background:rgba(250,246,241,.78);border:1.5px solid var(--line);border-radius:24px;padding:34px 42px;color:var(--ink);box-shadow:0 18px 44px rgba(34,45,53,.06);}
+.fate-box p{margin:0;font-size:31px;line-height:1.5;}
+.fate-box p+p{margin-top:14px;}
+.fate-box b{font-family:var(--font-display);font-size:42px;color:var(--sage-deep);font-weight:600;}
+.fate-box .example{font-size:29px;color:var(--muted);}
+.fate-title{font-family:var(--font-display);font-size:56px;font-weight:500;color:var(--sage-deep);margin:44px 0 10px;}
+.fate-calc{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;justify-content:center;}
+.fate-calc .cbox{flex:1 1 700px;max-width:820px;font-size:27px;line-height:1.45;text-align:right;}
+.dual-calc{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:24px;}
+.dual-calc .cbox{flex:1 1 610px;max-width:760px;font-size:28px;line-height:1.42;text-align:right;}
+.math-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;}
+.section-title{font-family:var(--font-display);font-size:58px;font-weight:500;color:var(--ink);margin:0 0 22px;}
+.section-title.fate{margin-top:58px;}
+
+/* SMART rows */
+.smart{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1520px;}
+.srow{display:flex;align-items:center;gap:36px;background:var(--cream-soft);border:1.5px solid var(--line);border-radius:20px;padding:20px 40px;box-shadow:0 10px 26px rgba(34,45,53,.05);transition:transform .3s var(--ease),border-color .3s;}
+.srow:hover{transform:translateX(-10px);border-color:var(--sage);}
+.srow .sl{font-family:var(--font-display);font-weight:700;font-size:58px;color:var(--sage);width:76px;flex:0 0 auto;text-align:center;}
+.srow .sh{font-family:var(--font-display);font-weight:500;font-size:38px;color:var(--ink);}
+.srow .se{font-size:25px;color:var(--muted);margin-top:2px;letter-spacing:.04em;}
+
+/* limiting-thoughts cloud */
+.thoughts{display:flex;flex-wrap:wrap;gap:20px;max-width:1320px;}
+.thoughts .t{font-family:var(--font-display);font-style:italic;font-size:34px;color:var(--muted);background:rgba(206,192,176,.16);border:1.5px dashed var(--champ);border-radius:18px;padding:16px 32px;}
+
+/* QR placeholder */
+.qrbox{width:300px;height:300px;border-radius:28px;background:var(--cream-soft);border:2px dashed var(--sage);display:flex;align-items:center;justify-content:center;color:var(--sage-deep);font-size:26px;text-align:center;box-shadow:0 18px 44px rgba(111,132,121,.18);}
+
+/* thank-you gift slide */
+.gift-slide .slide-content{align-items:center;text-align:center;padding:72px 150px;}
+.gift-slide .confetti{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.gift-slide .confetti span{position:absolute;width:16px;height:28px;border-radius:5px;background:var(--sage);opacity:.72;animation:confettiFloat 9s ease-in-out infinite;transform:rotate(var(--r,12deg));}
+.gift-slide .confetti span:nth-child(1){right:12%;top:13%;background:var(--champ);--r:18deg;animation-delay:-1s;}
+.gift-slide .confetti span:nth-child(2){right:23%;top:7%;width:12px;height:22px;background:var(--sage-deep);--r:-20deg;animation-delay:-5s;}
+.gift-slide .confetti span:nth-child(3){left:13%;top:16%;background:#d8bba8;--r:32deg;animation-delay:-3s;}
+.gift-slide .confetti span:nth-child(4){left:25%;top:9%;width:12px;height:22px;background:var(--sage);--r:-28deg;animation-delay:-6s;}
+.gift-slide .confetti span:nth-child(5){right:8%;bottom:21%;width:12px;height:22px;background:#d8bba8;--r:-15deg;animation-delay:-4s;}
+.gift-slide .confetti span:nth-child(6){left:9%;bottom:18%;background:var(--champ);--r:24deg;animation-delay:-2s;}
+.gift-kicker{font-family:var(--font-body);font-size:28px;font-weight:700;color:var(--sage-deep);letter-spacing:.08em;margin-bottom:14px;}
+.gift-title{font-family:var(--font-display);font-weight:500;font-size:118px;line-height:1.02;color:var(--ink);}
+.gift-sub{font-size:40px;line-height:1.35;color:var(--muted);margin-top:18px;max-width:1120px;}
+.gift-card{margin-top:38px;background:rgba(255,255,255,.78);border:1.5px solid var(--line);border-radius:34px;padding:28px 34px 30px;box-shadow:0 24px 70px rgba(111,132,121,.2);display:flex;flex-direction:column;align-items:center;gap:18px;}
+.gift-card .qrbox{width:292px;height:292px;margin:0;padding:14px;border:none;background:#fff;box-shadow:0 12px 34px rgba(34,45,53,.12);}
+.qr-caption{font-family:var(--font-display);font-size:34px;font-weight:500;color:var(--sage-deep);}
+.ig-handle{direction:ltr;display:inline-flex;align-items:center;gap:12px;margin-top:8px;padding:13px 24px;border-radius:999px;background:var(--cream-soft);border:1.5px solid var(--line);color:var(--ink);font-family:var(--font-body);font-size:30px;font-weight:700;text-decoration:none;box-shadow:0 10px 28px rgba(34,45,53,.07);}
+.ig-handle svg{width:34px;height:34px;flex:0 0 auto;}
+@keyframes confettiFloat{0%,100%{transform:translateY(0) rotate(var(--r,12deg));}50%{transform:translateY(-18px) rotate(calc(var(--r,12deg) + 28deg));}}
+
+/* ===========================================================
+   הכתובת + בחירת תחום — split: headline/text on the right,
+   animated topic list on the left (RTL mirror of reference).
+   =========================================================== */
+.ap-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:90px;align-items:center;width:100%;}
+.ap-pin{display:block;width:96px;height:96px;object-fit:contain;margin-bottom:22px;animation:ap-pin-bob 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(111,132,121,.28));}
+@keyframes ap-pin-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.ap-text .h-title{font-size:104px;}
+.ap-text .badge{margin-bottom:24px;}
+
+/* ===========================================================
+   שקף 6 · ניסוח חיובי — looping conversation scene
+   bad line → angry "לא!" → corrected line → smile "כן!"
+   =========================================================== */
+.convo{position:relative;width:100%;max-width:1120px;height:560px;margin:46px auto 0;}
+.convo .avatar{position:absolute;bottom:30px;width:184px;height:184px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff,var(--cream-soft));border:2px solid var(--line);box-shadow:0 18px 44px rgba(34,45,53,.12);}
+.convo .avatar.woman{right:50px;animation:avBob 3.2s ease-in-out infinite,womanGlow 10s var(--ease) infinite;}
+.convo .avatar.coach{left:50px;animation:avBob 3.2s ease-in-out -1.6s infinite,coachGlow 10s var(--ease) infinite;}
+@keyframes womanGlow{
+    0%,6%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+    11%,42%{box-shadow:0 0 0 9px rgba(143,166,154,.16),0 18px 44px rgba(34,45,53,.12);border-color:var(--sage);}
+    46%,52%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+    57%,92%{box-shadow:0 0 0 9px rgba(143,166,154,.22),0 18px 44px rgba(34,45,53,.12);border-color:var(--sage);}
+    96%,100%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+}
+@keyframes coachGlow{
+    0%,15%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+    19%,40%{box-shadow:0 0 0 9px rgba(192,87,63,.20),0 18px 44px rgba(34,45,53,.12);border-color:#c0573f;}
+    45%,52%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+    58%,90%{box-shadow:0 0 0 9px rgba(143,166,154,.24),0 18px 44px rgba(34,45,53,.12);border-color:var(--sage);}
+    96%,100%{box-shadow:0 18px 44px rgba(34,45,53,.12);border-color:var(--line);}
+}
+.convo .emo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:104px;line-height:1;}
+.convo .woman .emo.stress,.convo .woman .emo.calm,.convo .coach .emo.angry,.convo .coach .emo.happy{opacity:0;}
+.convo .woman .emo.stress{animation:emoStress 10s var(--ease) infinite;}
+.convo .woman .emo.calm{animation:emoCalm 10s var(--ease) infinite;}
+.convo .coach .emo.angry{animation:emoAngry 10s var(--ease) infinite;}
+.convo .coach .emo.happy{animation:emoHappy 10s var(--ease) infinite;}
+@keyframes avBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+@keyframes emoStress{0%,6%{opacity:0;}10%,42%{opacity:1;}46%,100%{opacity:0;}}
+@keyframes emoCalm{0%,52%{opacity:0;}58%,92%{opacity:1;}96%,100%{opacity:0;}}
+@keyframes emoAngry{0%,15%{opacity:0;}19%,40%{opacity:1;}45%,100%{opacity:0;}}
+@keyframes emoHappy{0%,52%{opacity:0;}58%,90%{opacity:1;}96%,100%{opacity:0;}}
+
+.convo .bubble{position:absolute;top:24px;max-width:430px;padding:26px 34px;border-radius:28px;font-family:var(--font-body);font-weight:600;font-size:32px;line-height:1.4;text-align:center;box-shadow:0 18px 44px rgba(34,45,53,.12);opacity:0;}
+.convo .bubble::after{content:"";position:absolute;bottom:-14px;right:70px;width:28px;height:28px;transform:rotate(45deg);}
+.convo .bubble.bad{right:24px;background:#fbeee9;border:1.5px solid #e6c4b8;color:#9a5b46;animation:bubBad 10s var(--ease) infinite;}
+.convo .bubble.bad::after{background:#fbeee9;border-right:1.5px solid #e6c4b8;border-bottom:1.5px solid #e6c4b8;}
+.convo .bubble.good{right:24px;background:#eaf0ed;border:1.5px solid var(--sage);color:var(--sage-deep);animation:bubGood 10s var(--ease) infinite;}
+.convo .bubble.good::after{background:#eaf0ed;border-right:1.5px solid var(--sage);border-bottom:1.5px solid var(--sage);}
+@keyframes bubBad{0%,4%{opacity:0;transform:translateY(18px) scale(.92);}10%,36%{opacity:1;transform:none;}40%{opacity:1;transform:translateX(7px) rotate(1deg);}42%{transform:translateX(-7px) rotate(-1deg);}45%{opacity:0;transform:translateY(-10px) scale(.95);}100%{opacity:0;}}
+@keyframes bubGood{0%,50%{opacity:0;transform:translateY(18px) scale(.92);}56%,90%{opacity:1;transform:none;}96%,100%{opacity:0;transform:translateY(-10px) scale(.96);}}
+
+.convo .react{position:absolute;top:40px;left:60px;font-family:var(--font-display);font-weight:700;font-size:64px;opacity:0;}
+.convo .react.no{color:#c0573f;animation:reactNo 10s var(--ease) infinite;}
+.convo .react.yes{color:var(--sage-deep);animation:reactYes 10s var(--ease) infinite;}
+@keyframes reactNo{0%,15%{opacity:0;transform:scale(.5) rotate(-8deg);}19%{opacity:1;transform:scale(1.18) rotate(-7deg);}24%{transform:scale(1) rotate(-7deg);}30%{transform:scale(1.1) rotate(-7deg);}38%{opacity:1;transform:scale(1) rotate(-7deg);}44%,100%{opacity:0;transform:scale(.6) rotate(-8deg);}}
+@keyframes reactYes{0%,52%{opacity:0;transform:scale(.5) rotate(7deg);}58%{opacity:1;transform:scale(1.18) rotate(6deg);}64%{transform:scale(1) rotate(6deg);}90%{opacity:1;transform:scale(1) rotate(6deg);}96%,100%{opacity:0;transform:scale(.6) rotate(7deg);}}
+
+/* ===========================================================
+   שקף 9 · מיקוד שליטה — two faces side by side (bad=right, good=left)
+   bad appears first, good appears next; both stay on screen.
+   =========================================================== */
+.scene9{display:flex;align-items:flex-end;justify-content:center;gap:130px;width:100%;max-width:1200px;margin:48px auto 0;}
+.scene9 .s9-side{display:flex;flex-direction:column;align-items:center;gap:30px;width:430px;}
+/* both sides stay on screen for good — they just drift gently, out of phase */
+.scene9 .s9-side.bad{animation:s9Float 6s ease-in-out infinite;}
+.scene9 .s9-side.good{animation:s9Float 6s ease-in-out -3s infinite;}
+@keyframes s9Float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.scene9 .s9-bubble{position:relative;min-height:104px;display:flex;align-items:center;justify-content:center;max-width:430px;padding:24px 32px;border-radius:28px;font-family:var(--font-body);font-weight:600;font-size:30px;line-height:1.4;text-align:center;box-shadow:0 18px 44px rgba(34,45,53,.12);}
+.scene9 .s9-bubble::after{content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%) rotate(45deg);width:28px;height:28px;}
+.scene9 .bad .s9-bubble{background:#fbeee9;border:1.5px solid #e6c4b8;color:#9a5b46;}
+.scene9 .bad .s9-bubble::after{background:#fbeee9;border-right:1.5px solid #e6c4b8;border-bottom:1.5px solid #e6c4b8;}
+.scene9 .good .s9-bubble{background:#eaf0ed;border:1.5px solid var(--sage);color:var(--sage-deep);}
+.scene9 .good .s9-bubble::after{background:#eaf0ed;border-right:1.5px solid var(--sage);border-bottom:1.5px solid var(--sage);}
+.scene9 .s9-avatar{width:188px;height:188px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff,var(--cream-soft));border:2px solid var(--line);display:flex;align-items:center;justify-content:center;animation:avBob 3.4s ease-in-out infinite;}
+.scene9 .bad .s9-avatar{border-color:#d8a596;box-shadow:0 0 0 8px rgba(192,87,63,.14),0 18px 44px rgba(34,45,53,.12);}
+.scene9 .good .s9-avatar{border-color:var(--sage);box-shadow:0 0 0 8px rgba(143,166,154,.20),0 18px 44px rgba(34,45,53,.12);animation-delay:-1.7s;}
+.scene9 .emo{font-size:112px;line-height:1;}
+.ap-list{display:flex;flex-direction:column;gap:18px;}
+.ap-item{font-family:var(--font-body);font-weight:600;font-size:34px;color:var(--ink);background:var(--cream-soft);border:1.5px solid var(--line);border-radius:22px;padding:22px 40px;box-shadow:0 10px 28px rgba(34,45,53,.06);animation:ap-glow 14s ease-in-out infinite;}
+.ap-item:nth-child(1){animation-delay:0s;}
+.ap-item:nth-child(2){animation-delay:2s;}
+.ap-item:nth-child(3){animation-delay:4s;}
+.ap-item:nth-child(4){animation-delay:6s;}
+.ap-item:nth-child(5){animation-delay:8s;}
+.ap-item:nth-child(6){animation-delay:10s;}
+.ap-item:nth-child(7){animation-delay:12s;}
+@keyframes ap-glow{
+    0%{background:var(--cream-soft);border-color:var(--line);color:var(--ink);box-shadow:0 10px 28px rgba(34,45,53,.06);}
+    4%,10%{background:var(--sage);border-color:var(--sage-deep);color:#fff;box-shadow:0 18px 40px rgba(111,132,121,.32);}
+    16%,100%{background:var(--cream-soft);border-color:var(--line);color:var(--ink);box-shadow:0 10px 28px rgba(34,45,53,.06);}
+}
+
+/* slide 13 — three horizontal "treadmill" roads, one per route. The road (the width
+   of its label) scrolls while the car runs in place; the route that doesn't fit has no car. */
+.routes{display:flex;flex-direction:column;gap:34px;align-items:center;width:100%;}
+.route{display:flex;flex-direction:column;gap:12px;width:fit-content;min-width:440px;max-width:1100px;}
+.route .route-label{font-family:var(--font-display);font-weight:500;font-size:34px;line-height:1.2;color:var(--ink);text-align:center;white-space:nowrap;}
+.route .track{position:relative;height:58px;border-radius:999px;overflow:hidden;}
+.route .car2{position:absolute;top:50%;left:50%;width:60px;height:auto;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 5px 6px rgba(0,0,0,.22));}
+
+/* route 1 — fast: smooth green road races by, the car bobs eagerly in place */
+.route.fast .track{background:var(--sage-deep);box-shadow:inset 0 3px 10px rgba(0,0,0,.16);}
+.route.fast .track::before{content:"";position:absolute;top:50%;left:0;right:0;height:4px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(250,246,241,.85) 0 34px,transparent 34px 68px);background-size:68px 4px;animation:road-fast .4s linear infinite;}
+@keyframes road-fast{to{background-position-x:68px;}}
+.slide.active .route.fast .car2{animation:bob-fast .55s ease-in-out infinite;}
+@keyframes bob-fast{0%,100%{transform:translate(-50%,-52%) rotate(-1.5deg);}50%{transform:translate(-50%,-48%) rotate(1.5deg);}}
+
+/* route 2 — jam: amber road inches by in fits and starts past stalled cars; ours judders */
+.route.jam .track{background:#8a7b5e;box-shadow:inset 0 3px 10px rgba(0,0,0,.16);}
+.route.jam .track::before{content:"";position:absolute;top:50%;left:0;right:0;height:4px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(250,246,241,.5) 0 30px,transparent 30px 60px);background-size:60px 4px;animation:road-jam 5s ease-in-out infinite;}
+@keyframes road-jam{0%{background-position-x:0;}18%{background-position-x:20px;}30%{background-position-x:20px;}55%{background-position-x:44px;}68%{background-position-x:44px;}100%{background-position-x:90px;}}
+.route.jam .block{position:absolute;top:50%;width:30px;height:24px;border-radius:5px;background:#c0573f;transform:translateY(-50%);box-shadow:0 3px 6px rgba(0,0,0,.2);}
+.slide.active .route.jam .block{animation:block-scroll 5s ease-in-out infinite;}
+@keyframes block-scroll{0%{left:-8%;}18%{left:6%;}30%{left:6%;}55%{left:42%;}68%{left:42%;}100%{left:108%;}}
+.slide.active .route.jam .car2{animation:judder 5s ease-in-out infinite;}
+@keyframes judder{0%,16%{transform:translate(-50%,-50%) rotate(0);}20%{transform:translate(-50%,-54%) rotate(-2deg);}24%{transform:translate(-50%,-50%) rotate(0);}50%{transform:translate(-50%,-50%) rotate(0);}54%{transform:translate(-50%,-54%) rotate(2deg);}58%{transform:translate(-50%,-50%) rotate(0);}100%{transform:translate(-50%,-50%) rotate(0);}}
+
+/* route 3 — doesn't fit: faded dashed road, greyed, and NO car at all */
+.route.unfit .track{background:repeating-linear-gradient(90deg,rgba(94,100,104,.2) 0 18px,transparent 18px 36px);border:2px dashed var(--line);}
+.route.unfit .route-label{color:var(--muted);}
+.slide.active .route.unfit .track{animation:fade-inert 4s ease-in-out infinite;}
+@keyframes fade-inert{0%,100%{opacity:.55;}50%{opacity:.82;}}
+
+/* ===========================================================
+   DECK CHROME
+   =========================================================== */
+.progress-track{position:fixed;left:0;bottom:0;width:100%;height:5px;background:rgba(143,166,154,.18);z-index:1000;}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--champ));transition:width .5s var(--ease);}
+.counter{position:fixed;top:26px;left:34px;z-index:1000;font-family:var(--font-display);font-size:22px;letter-spacing:.3em;color:var(--cream-soft);opacity:.85;cursor:pointer;user-select:none;}
+.counter:hover{opacity:1;}
+.counter b{color:#fff;}
+.hint{position:fixed;bottom:20px;left:34px;z-index:1000;font-family:var(--font-body);font-size:15px;letter-spacing:.04em;color:rgba(250,246,241,.55);}
+
+/* ----- jump-to-slide ----- */
+.goto{position:fixed;top:58px;left:34px;z-index:1001;display:none;align-items:center;gap:10px;}
+.goto.show{display:flex;}
+.goto input{width:78px;font:600 18px var(--font-body);text-align:center;padding:7px 10px;border-radius:10px;border:1.6px solid var(--sage);background:var(--cream-soft);color:var(--ink);outline:none;}
+.goto input::-webkit-outer-spin-button,.goto input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.goto .ghint{font:14px/1 var(--font-body);color:rgba(34,45,53,.55);}
+.goto-overlay{position:fixed;inset:0;z-index:1002;display:none;align-items:center;justify-content:center;pointer-events:none;}
+.goto-overlay.show{display:flex;}
+.goto-overlay .num{font-family:var(--font-display);font-weight:500;font-size:140px;line-height:1;color:var(--ink);background:rgba(250,246,241,.94);border:2px solid var(--sage);border-radius:28px;padding:24px 56px;box-shadow:0 24px 70px rgba(34,45,53,.28);animation:gotoPop .18s var(--ease);}
+.goto-overlay .num small{display:block;font:500 22px var(--font-body);letter-spacing:.28em;color:var(--sage-deep);text-align:center;margin-top:14px;}
+@keyframes gotoPop{from{transform:scale(.86);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* inline edit affordances */
+.edit-hotzone{position:fixed;top:0;right:0;width:80px;height:80px;z-index:10000;cursor:pointer;}
+.edit-toggle{position:fixed;top:22px;right:22px;z-index:10001;border:none;background:var(--sage);color:#fff;width:54px;height:54px;border-radius:50%;font-size:24px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s;box-shadow:0 8px 22px rgba(111,132,121,.4);}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto;}
+.edit-toggle.active{background:var(--ink);transform:rotate(8deg);}
+body.editing [contenteditable]{outline:2px dashed var(--sage);outline-offset:6px;border-radius:6px;cursor:text;}
+.edit-banner{position:fixed;top:90px;right:22px;z-index:10001;background:var(--ink);color:var(--cream-soft);padding:12px 20px;border-radius:12px;font-family:var(--font-body);font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;}
+.edit-banner.show{opacity:1;}
+
+/* fullscreen ("full mode") toggle */
+.fs-toggle{position:fixed;bottom:20px;right:22px;z-index:10001;border:none;background:var(--sage);color:#fff;height:44px;padding:0 20px;border-radius:999px;font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:9px;box-shadow:0 8px 22px rgba(111,132,121,.4);transition:transform .3s ease,background .3s;}
+.fs-toggle:hover{transform:translateY(-2px);background:var(--sage-deep);}
+.fs-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+@media print{.fs-toggle{display:none !important;}}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ===== שקף 1 · שער ===== -->
+    <section class="slide hero title-slide active">
+      <div class="ambient" aria-hidden="true">
+        <span class="pulse p1"></span>
+        <span class="pulse p2"></span>
+        <span class="pulse p3"></span>
+      </div>
+      <div class="slide-img" style="background-image:url('images/cover.png');opacity:.12"></div>
+      <div class="slide-content stagger">
+        <h1>מחלום להגשמה</h1>
+        <p class="tagline">כתובת <span class="sep">·</span> דרך <span class="sep">·</span> מחסום</p>
+      </div>
+    </section>
+
+    <!-- ===== שקף 2 · נעים להכיר (portrait + brainstorm bubbles) ===== -->
+    <section class="slide meet">
+      <div class="slide-content">
+        <h2 class="meet-head reveal">נעים להכיר, אני אנה</h2>
+        <div class="orbit">
+          <!-- connector lines from center to each bubble (mind-map feel) -->
+          <svg class="connectors" viewBox="0 0 1180 720" preserveAspectRatio="none">
+            <line x1="590" y1="360" x2="250" y2="150" style="animation-delay:.3s"/>
+            <line x1="590" y1="360" x2="930" y2="150" style="animation-delay:.45s"/>
+            <line x1="590" y1="360" x2="175" y2="395" style="animation-delay:.6s"/>
+            <line x1="590" y1="360" x2="1005" y2="395" style="animation-delay:.75s"/>
+            <line x1="590" y1="360" x2="590" y2="640" style="animation-delay:.9s"/>
+          </svg>
+          <div class="ring"></div>
+          <!-- YOUR PHOTO: replace images/anna.png with your own portrait -->
+          <div class="portrait" style="background-image:url('images/anna.png')"></div>
+          <span class="bubble" style="left:250px;top:150px;--d:.3s">נומרולוגיה</span>
+          <span class="bubble" style="left:930px;top:150px;--d:.45s">NLP</span>
+          <span class="bubble" style="left:175px;top:395px;--d:.6s">תטא הילינג</span>
+          <span class="bubble" style="left:1005px;top:395px;--d:.75s">אימון</span>
+          <span class="bubble" style="left:590px;top:640px;--d:.9s">התפתחות אישית</span>
+        </div>
+        <p class="meet-line reveal" style="--d:1.1s">עוזרת לאנשים להבין את עצמם לעומק ולפעול בצורה מדויקת יותר.</p>
+      </div>
+    </section>
+
+    <!-- ===== שקף 3 ===== -->
+    <section class="slide">
+      <div class="slide-content center stagger">
+        <h2 class="h-title">מה זה סוף בשבילכן?</h2>
+        <div class="chips center" style="margin-top:54px;">
+          <span class="chip">סיום?</span>
+          <span class="chip">פרידה?</span>
+          <span class="chip">הקלה?</span>
+          <span class="chip">חשבון נפש?</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 4 · שלושת השלבים ===== -->
+    <section class="slide">
+      <div class="slide-content">
+        <h2 class="h-mid reveal" style="margin-bottom:18px;">היום נבנה מטרה ב־3 שלבים:</h2>
+        <div class="drive-scene reveal" style="--d:.2s;">
+          <div class="station s1" style="--x:75%;">
+            <div class="step-card"><div class="c-idx">01</div><div class="c-h">כתובת</div><div class="c-p">מה אני רוצה?</div></div>
+            <div class="stem"></div>
+            <div class="pin"></div>
+          </div>
+          <div class="station s2" style="--x:50%;">
+            <div class="step-card"><div class="c-idx">02</div><div class="c-h">דרך</div><div class="c-p">איך נכון לי להגיע?</div></div>
+            <div class="stem"></div>
+            <div class="pin"></div>
+          </div>
+          <div class="station s3" style="--x:25%;">
+            <div class="step-card"><div class="c-idx">03</div><div class="c-h">מחסום</div><div class="c-p">מה עלול לעצור אותי?</div></div>
+            <div class="stem"></div>
+            <div class="pin"></div>
+          </div>
+          <div class="road"></div>
+          <img class="car-img" src="images/car.png" alt="מכונית בנסיעה">
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 5 · הכתובת + בחירת תחום ===== -->
+    <section class="slide addr-pick">
+      <div class="slide-content">
+        <div class="ap-grid">
+          <div class="ap-text">
+            <img class="ap-pin reveal rev-scale" src="images/pin.png" alt="">
+            <div class="kicker reveal" style="--d:.1s">הצבת מטרה נכונה</div>
+            <h2 class="h-title reveal" style="--d:.12s">הכתובת</h2>
+            <p class="lead reveal" style="--d:.3s;margin-top:30px;">קודם כל, בחרי תחום.<br>באיזה תחום את רוצה לפתוח התחלה חדשה?</p>
+          </div>
+          <div class="ap-list reveal" style="--d:.45s">
+            <span class="ap-item">זוגיות</span>
+            <span class="ap-item">ילדים</span>
+            <span class="ap-item">בריאות</span>
+            <span class="ap-item">קריירה</span>
+            <span class="ap-item">ירידה במשקל</span>
+            <span class="ap-item">שקט נפשי</span>
+            <span class="ap-item">התפתחות אישית</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 6 · עיקרון 1 · סצנת ניסוח חיובי ===== -->
+    <section class="slide principle">
+      <div class="slide-content center">
+        <div class="badge reveal rev-scale">1</div>
+        <h2 class="h-mid reveal" style="--d:.18s;margin-top:18px;">ניסוח חיובי</h2>
+        <p class="lead reveal" style="--d:.32s;margin-top:12px;">לא מה אני לא רוצה. מה אני כן רוצה.</p>
+        <div class="convo reveal" style="--d:.5s">
+          <!-- woman: says the bad line, then the corrected one -->
+          <div class="bubble bad">"אני לא רוצה להיות בלחץ"</div>
+          <div class="bubble good">"אני רוצה להרגיש רגועה ונוכחת יותר"</div>
+          <div class="avatar woman">
+            <span class="emo neutral">🙂</span>
+            <span class="emo stress">😖</span>
+            <span class="emo calm">😊</span>
+          </div>
+          <!-- coach: reacts angry, then smiles -->
+          <div class="react no">לא!</div>
+          <div class="react yes">כן!</div>
+          <div class="avatar coach">
+            <span class="emo neutral">🧐</span>
+            <span class="emo angry">😡</span>
+            <span class="emo happy">🤩</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 7 · עיקרון 2 · ירידה לפרטים (cart physics) ===== -->
+    <section class="slide principle" id="slide-cart">
+      <div class="slide-content center">
+        <div class="badge reveal rev-scale">2</div>
+        <h2 class="h-mid reveal" style="--d:.18s;margin-top:18px;">ירידה לפרטים</h2>
+        <p class="lead reveal" style="--d:.32s;margin-top:12px;">מטרה כללית לא מפעילה אותנו. מה, מתי, עם מי ובאיזה מצב.</p>
+        <div class="cart-scene reveal" style="--d:.5s">
+          <div class="cart-items">
+            <span class="chip">מה בדיוק את רוצה?</span>
+            <span class="chip">באיזה תחום?</span>
+            <span class="chip">מתי?</span>
+            <span class="chip">עם מי?</span>
+            <span class="chip">באיזה מצב?</span>
+          </div>
+          <svg class="cart-art" viewBox="0 0 680 600" aria-hidden="true">
+            <!-- push handle -->
+            <path class="frame" d="M25 70 H95 L185 165"/>
+            <!-- basket: trapezoid, wider at the top -->
+            <path class="frame" d="M165 150 H655 L560 425 H250 Z"/>
+            <!-- basket mesh -->
+            <path class="mesh" d="M243 240 H588 M227 330 H540"/>
+            <path class="mesh" d="M285 150 L262 425 M405 150 L390 425 M525 150 L518 425"/>
+            <!-- struts to wheels -->
+            <path class="frame" d="M255 425 L300 478 M555 425 L515 478"/>
+            <!-- wheels -->
+            <circle class="wheel" cx="300" cy="520" r="42"/>
+            <circle class="wheel" cx="515" cy="520" r="42"/>
+            <circle class="hub" cx="300" cy="520" r="11"/>
+            <circle class="hub" cx="515" cy="520" r="11"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 8 · עיקרון 3 ===== -->
+    <section class="slide principle">
+      <div class="slide-content center">
+        <div class="badge reveal rev-scale">3</div>
+        <h2 class="h-mid reveal" style="--d:.18s;margin-top:18px;">תוצאה מדידה</h2>
+        <p class="lead reveal" style="--d:.32s;margin-top:12px;">איך תדעי שהגעת ליעד?</p>
+        <div class="qgrid stagger">
+          <div class="qbox">מה תראי?</div>
+          <div class="qbox">מה תרגישי?</div>
+          <div class="qbox">מה ישתנה בפועל?</div>
+          <div class="qbox">מה תהיה ההוכחה שזה קרה?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 9 · עיקרון 4 ===== -->
+    <section class="slide principle">
+      <div class="slide-content center">
+        <div class="badge reveal rev-scale">4</div>
+        <h2 class="h-mid reveal" style="--d:.18s;margin-top:18px;">מיקוד שליטה פנימי</h2>
+        <p class="lead reveal" style="--d:.32s;margin-top:12px;">המטרה צריכה להיות באחריות שלי.</p>
+        <div class="scene9 reveal" style="--d:.5s">
+          <!-- bad on the right (appears first), good on the left (appears next); both stay -->
+          <div class="s9-side bad">
+            <div class="s9-bubble">"שהילדים שלי יקשיבו לי יותר"</div>
+            <div class="s9-avatar"><span class="emo">😟</span></div>
+          </div>
+          <div class="s9-side good">
+            <div class="s9-bubble">"אני רוצה להגיב לילדים שלי ביותר רוגע ובהירות"</div>
+            <div class="s9-avatar"><span class="emo">😊</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 10 · עיקרון 5 ===== -->
+    <section class="slide principle">
+      <div class="slide-content center">
+        <div class="badge reveal rev-scale">5</div>
+        <h2 class="h-mid reveal" style="--d:.18s;margin-top:18px;">תוצאה אקולוגית</h2>
+        <p class="lead reveal" style="--d:.32s;margin-top:12px;">האם המטרה באמת טובה לי ולחיים שלי?</p>
+        <div class="qgrid stagger">
+          <div class="qbox">מה טוב במצב הקיים?</div>
+          <div class="qbox">מה עלול לקרות אם אצליח?</div>
+          <div class="qbox">מה זה ידרוש ממני?</div>
+          <div class="qbox">על מה זה ישפיע?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 10.5 · תרגול 5 דקות ===== -->
+    <section class="slide apply-practice">
+      <div class="slide-content">
+        <div class="apply-orbit">
+          <div class="apply-center">עכשיו אתן</div>
+          <div class="apply-item p1">
+            <div class="apply-num">1</div>
+            <div class="apply-title">ניסוח חיובי</div>
+            <div class="apply-q">מה אני כן רוצה?</div>
+          </div>
+          <div class="apply-item p2">
+            <div class="apply-num">2</div>
+            <div class="apply-title">ירידה לפרטים</div>
+            <div class="apply-q">מה, מתי, עם מי ובאיזה מצב?</div>
+          </div>
+          <div class="apply-item p3">
+            <div class="apply-num">3</div>
+            <div class="apply-title">תוצאה מדידה</div>
+            <div class="apply-q">איך אדע שהגעתי?</div>
+          </div>
+          <div class="apply-item p4">
+            <div class="apply-num">4</div>
+            <div class="apply-title">מיקוד שליטה פנימי</div>
+            <div class="apply-q">האם זה באחריותי?</div>
+          </div>
+          <div class="apply-item p5">
+            <div class="apply-num">5</div>
+            <div class="apply-title">תוצאה אקולוגית</div>
+            <div class="apply-q">האם זה טוב לי ולחיים שלי?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 10 · חלום (quote) ===== -->
+    <section class="slide quote">
+      <div class="slide-img" style="background-image:url('images/dream.png');opacity:.18"></div>
+      <div class="slide-content stagger">
+        <div class="qbig" dir="ltr">“If you can dream it, you can do it.”</div>
+        <div class="qtr">אם את יכולה לחלום את זה, את יכולה לעשות את זה.</div>
+        <div class="qbut">אבל…</div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 11 · דיסני ===== -->
+    <section class="slide">
+      <div class="slide-content">
+        <h2 class="h-mid reveal" style="margin-bottom:46px;">דיסני ידע שכדי להפוך חלום למציאות, צריך שלושה חלקים:</h2>
+        <div class="cards c3 stagger">
+          <div class="card"><div class="c-h">החולמת</div><div class="c-p">שיודעת שהכל אפשרי</div></div>
+          <div class="card"><div class="c-h">המתכננת</div><div class="c-p">ששואלת איך אפשר להוציא את החלום לפועל ובונה תוכנית פרקטית</div></div>
+          <div class="card"><div class="c-h">המבקרת</div><div class="c-p">שמחפשת מה עלול להשתבש</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 13 · הדרך ===== -->
+    <section class="slide">
+      <div class="slide-img" style="background-image:url('images/path.png');opacity:.13"></div>
+      <div class="slide-content center">
+        <h2 class="h-mid reveal" style="margin-bottom:14px;">עכשיו יש כתובת. מה עם הדרך?</h2>
+        <p class="lead reveal" style="--d:.22s;margin-bottom:38px;">לאותה מטרה יכולות להיות כמה דרכים</p>
+        <div class="routes stagger">
+          <div class="route fast">
+            <div class="route-label">אחת תגיע מהר.</div>
+            <div class="track">
+              <img class="car2" src="images/car.png" alt="">
+            </div>
+          </div>
+          <div class="route jam">
+            <div class="route-label">אחת תהיה מלאה פקקים.</div>
+            <div class="track">
+              <span class="block" style="animation-delay:0s"></span>
+              <span class="block" style="animation-delay:-1.7s"></span>
+              <span class="block" style="animation-delay:-3.4s"></span>
+              <img class="car2" src="images/car.png" alt="">
+            </div>
+          </div>
+          <div class="route unfit">
+            <div class="route-label">ואחת פשוט לא תתאים לי.</div>
+            <div class="track"></div>
+          </div>
+        </div>
+        <p class="anchor reveal" style="--d:1s;margin-top:34px;">כאן נכנסת הנומרולוגיה.</p>
+      </div>
+    </section>
+
+    <!-- ===== שקף 14 · נומרולוגיה ===== -->
+    <section class="slide">
+      <div class="slide-content">
+        <h2 class="h-mid reveal" style="margin-bottom:46px;">נומרולוגיה היא לא תקשור או חיזוי עתידות</h2>
+        <div class="cards c3 stagger">
+          <div class="card"><div class="c-h">נומרולוגיה = תורת המספרים</div></div>
+          <div class="card"><div class="c-h">היא שפה.</div></div>
+          <div class="card"><div class="c-h">היא כלי.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 15 · יום הלידה ===== -->
+    <section class="slide">
+      <div class="slide-content center">
+        <h2 class="section-title reveal">יום הלידה = הדרך הטבעית שלי לפעול</h2>
+        <div class="dual-calc stagger">
+          <div class="cbox">נולדת ב־23? &nbsp; <span class="math-ltr">2+3 = <b>5</b></span>. &nbsp; יום הלידה המצומצם שלך הוא <b>5</b>.</div>
+          <div class="cbox">נולדת ב־7? &nbsp; היום שלך הוא <b>7</b>.</div>
+        </div>
+        <h2 class="section-title fate reveal" style="--d:.42s;">שביל גורל = המסלול המרכזי שלי בחיים</h2>
+        <div class="dual-calc stagger">
+          <div class="cbox">נולדת ב־23.04.1991? &nbsp; <span class="math-ltr">2+3+0+4+1+9+9+1 = 29 → 2+9 = 11 → 1+1 = <b>2</b></span>.</div>
+          <div class="cbox">שביל הגורל שלך הוא <b>2</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 16–25 · מספרים 1–9 ===== -->
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">1</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">עצמאות, אומץ, הובלה, מקוריות.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">להתחיל חזק אבל לא תמיד לסיים, קושי לבקש עזרה, חוסר סבלנות לפרטים הקטנים.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">פשוט תתחילי. האנרגיה הדוחפת הזאת זה הכוח הטבעי שלך. אבל כדי לא להישאר רק בהתלהבות של ההתחלה, תגדירי מראש מה נחשב "סיימתי". בחרי אדם אחד שיעזור לך בפרטים הקטנים.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">כתבי את הצעד הראשון שאת עושה תוך 48 שעות + מי האדם שאת מבקשת ממנו עזרה.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">לחכות שהכול יהיה מושלם או לעשות הכול לבד.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">2</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">רגישות, אינטואיציה, ירידה לפרטים, ראיית כל האפשרויות.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">התלבטות, חוסר ביטחון, לקיחת דברים באופן אישי, קושי בלחץ.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">הבעיה שלך היא לא שאין לך תשובות אלא שאת רואה יותר מדי אפשרויות. לכן תצמצמי בחירה: לא 10 דרכים, רק 2 אפשרויות ותקבלי החלטה עד תאריך מסוים.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">בחרי "שותפת דרך" אחת + כתבי שתי אפשרויות פעולה בלבד ובחרי אחת עד סוף השבוע.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">להתייעץ עם יותר מדי אנשים עד שאני מתבלבלת.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">3</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">יצירתיות, אופטימיות, דמיון, תקשורת, שמחה.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">פיזור, דחיינות, חוסר ארגון, צורך בפידבק, דעות משתנות, לדבר יותר מלעשות.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">המטרה שלך חייבת להיות חיה וכיפית, אחרת תאבדי עניין. אבל אסור שהיא תישאר רק ברמת השראה ודיבורים. כל רעיון צריך להפוך מיד לפעולה קטנה ביומן.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">לפני שאת מספרת לעוד מישהי על המטרה, עשי פעולה אחת בפועל. אפילו 20 דקות. קודם עשייה, אחר כך שיתוף.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">לחכות לפידבק כדי להתחיל.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">4</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">סדר, יציבות, אחריות, עקביות, סבלנות לתהליכים.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">נוקשות, ביקורתיות, חשיבת יתר, התחייבות עד כדי קריסה, קושי לנוח.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">פרקי את המטרה לשלבים קטנים, ברורים ומדידים. אבל אל תהפכי את התוכנית לכלא. תשאירי מקום לגמישות ולמנוחה, אחרת תישברי באמצע.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">חלקי את המטרה לכמה אבני דרך + קבעי מראש יום מנוחה.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">להפוך כל מטרה לפרויקט כבד ומלחיץ.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">5</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">סקרנות, גמישות, חופש, למידה תוך כדי תנועה, תקשורת עם אנשים.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">פיזור, חוסר שקט, שינויים קיצוניים, התנתקות ממסגרת.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">את לא בנויה למסגרת חונקת אבל את כן צריכה עוגן. במקום תוכנית קשיחה, תבני מסגרת גמישה: אותו יעד, כמה דרכים להגיע אליו. הסוד שלך הוא לגוון בלי לברוח.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">בחרי פעולה יומית מינימלית של 10–15 דקות בלבד, ובכל שבוע החליפי את הפעולה כדי לשמור על עניין.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">להתחיל מחדש כל פעם שמשעמם לי.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">6</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">אחריות, נאמנות, רגישות, טוב לב, משפחתיות, אכפתיות.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">ריצוי, פרפקציוניזם, דאגת יתר, להיפגע בקלות, לשים את כולם לפנייך.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">לא לחכות שזה יהיה מושלם כדי להתחיל. להפסיק לשים את הצרכים של כולם לפני שלך. המטרה שלך חייבת לכלול אותך. לא רק מה נכון לילדים, לבן הזוג, לבית, לכיתה או לסביבה.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">כתבי גבול אחד שיעזור לך לשמור על המטרה: "כדי להצליח בזה, אני מפסיקה/מצמצמת/מבקשת…"</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">להגיד "כן" לכל דבר ואז לכעוס שאין לי זמן לעצמי.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">7</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">חקירה, חשיבה עמוקה, אינטואיציה, למידה, סטנדרטים גבוהים, הגיון.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">ניתוח יתר, ביקורתיות, כבדות, בדידות, קושי לשחרר ולזרום.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">את צריכה להבין למה את עושה משהו, אחרת לא תתמסרי. אבל שימי לב שהלמידה לא הופכת לתירוץ לא לפעול. תני לעצמך זמן מוגדר לחקור, ואז עוברים לניסוי קטן במציאות.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">הגדירי "עד מתי אני חוקרת" + פעולה אחת שאת עושה גם אם את עדיין לא מרגישה מוכנה ב־100%.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">להשתמש בלמידה כתירוץ לדחות פעולה.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">8</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">שאפתנות, נחישות, מיקוד מטרה, יישום והורדה לביצוע, כוח פנימי, אסרטיביות.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">שתלטנות, עקשנות, קשיחות, פחד מכישלון, פסימיות, קושי עם חולשה.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">את צריכה יעד מדיד, ברור ומאתגר. אבל אל תהפכי כל עיכוב לכישלון אישי. הדרך שלך היא למדוד, להסיק מסקנות ולתקן, לא להילחם בעצמך.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">בחרי מדד אחד למעקב שבועי + משפט תיקון: "אם אני לא עומדת בזה השבוע, אני לא נכשלת, אני מעדכנת אסטרטגיה."</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">לפרש עיכוב קטן ככישלון.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide numero num-detail">
+      <div class="slide-content">
+        <div class="nd-num reveal rev-scale"><div class="n-label">מספר</div><div class="numeral">9</div></div>
+        <div class="nd-body stagger">
+          <div class="nd-row"><span class="nd-tag">הכוח שלי</span><span class="nd-tx">חכמת חיים, פרספקטיבה, גמישות מחשבתית, מנהיגות, יצירתיות, ראייה רחבה.</span></div>
+          <div class="nd-row"><span class="nd-tag">האתגר שלי</span><span class="nd-tx">הצפה, קורבנות, הקרבה, רצון להכול, המתנה לרגע הנכון.</span></div>
+          <div class="nd-row"><span class="nd-tag">איך אני מגיעה למטרה</span><span class="nd-tx">את צריכה להבין את המשמעות הגדולה של המטרה: למי זה יעזור, מה זה יאפשר, וכו'. אבל אסור להישאר בענק. מטרה גדולה חייבת להפוך לצעד קטן. אל תחכי לרגע מושלם. הרגע הנכון נוצר דרך פעולה.</span></div>
+          <div class="nd-row"><span class="nd-tag">המשימה שלי</span><span class="nd-tx">כתבי: "למה המטרה הזו חשובה לי באמת?" ואז צעד אחד קטן שאת עושה השבוע, גם אם הכול עדיין לא מושלם.</span></div>
+          <div class="nd-row nd-stop"><span class="nd-tag">מה אני מפסיקה</span><span class="nd-tx">לחכות שהתמונה תהיה מושלמת כדי להתחיל.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 26 · גם כשיש יעד ודרך ===== -->
+    <section class="slide">
+      <div class="slide-content center">
+        <h2 class="h-mid reveal">אז יש לנו יעד, ואנחנו יודעים איך להגיע לשם</h2>
+        <p class="h-sub reveal" style="--d:.28s;margin-top:18px;">זהו?</p>
+      </div>
+    </section>
+
+    <!-- ===== שקף 27 · מחשבות ===== -->
+    <section class="slide">
+      <div class="slide-img" style="background-image:url('images/threads.png');opacity:.16"></div>
+      <div class="slide-content">
+        <h2 class="h-mid reveal" style="margin-bottom:22px;">המחשבות שלנו יכולות להיות דלק או חוטים שקושרים אותנו</h2>
+        <p class="lead soft reveal" style="--d:.26s;margin-bottom:30px;">זה לא שאין לך כוח. לפעמים את פשוט קשורה ביותר מדי מחשבות.</p>
+        <div class="thoughts stagger">
+          <span class="t">"אני לא אצליח"</span>
+          <span class="t">"אין לי זמן"</span>
+          <span class="t">"זה מאוחר מדי"</span>
+          <span class="t">"אני לא מספיק טובה"</span>
+          <span class="t">"מה יגידו?"</span>
+        </div>
+        <p class="anchor reveal" style="--d:1.1s;margin-top:38px;">המטרה היא לא להעלים פחד אלא ללמוד לפעול גם כשהוא שם.</p>
+      </div>
+    </section>
+
+    <!-- ===== שקף 28 · איך עוקפים מחסום ===== -->
+    <section class="slide">
+      <div class="slide-content">
+        <div class="egate reveal" aria-hidden="true">
+          <svg viewBox="0 0 360 130">
+            <rect class="post" x="22" y="26" width="15" height="98" rx="4"/>
+            <rect class="post" x="323" y="26" width="15" height="98" rx="4"/>
+            <path class="rail" d="M30 36 H330"/>
+            <circle class="cap" cx="29" cy="26" r="11"/>
+            <circle class="cap" cx="331" cy="26" r="11"/>
+            <path class="bolt b1" d="M37 56 L98 70 L74 82 L150 86 L126 98 L214 88 L196 104 L323 74"/>
+            <path class="bolt b2" d="M37 92 L110 78 L90 96 L172 82 L158 102 L246 88 L224 108 L323 96"/>
+          </svg>
+        </div>
+        <h2 class="h-mid reveal" style="margin-bottom:10px;">איך עוקפים מחסום?</h2>
+        <p class="lead soft reveal" style="--d:.18s;margin-bottom:44px;">3 שאלות לשחרור מחשבה מגבילה</p>
+        <div class="cards c3 stagger">
+          <div class="card"><div class="c-h">האם זו אמת מוחלטת?</div></div>
+          <div class="card"><div class="c-h">מה מחשבה מקדמת יותר?</div></div>
+          <div class="card"><div class="c-h">מה פעולה קטנה שאני יכולה לעשות למרות זה?</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 29 · סיכום ===== -->
+    <section class="slide">
+      <div class="slide-content center">
+        <h2 class="h-mid reveal" style="margin-bottom:10px;">סיכום</h2>
+        <p class="lead reveal" style="--d:.16s;margin-bottom:48px;">הדרך למטרה מתחילה ב־3 דברים:</p>
+        <div class="cards c3 stagger">
+          <div class="card"><div class="c-idx">01</div><div class="c-h">כתובת ברורה.</div></div>
+          <div class="card"><div class="c-idx">02</div><div class="c-h">דרך שמתאימה לי.</div></div>
+          <div class="card"><div class="c-idx">03</div><div class="c-h">שחרור המחסומים שמחזיקים אותי במקום.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שקף 30 · תודה ===== -->
+    <section class="slide hero gift-slide">
+      <div class="ambient" aria-hidden="true">
+        <span class="pulse p1"></span>
+        <span class="pulse p2"></span>
+        <span class="pulse p3"></span>
+      </div>
+      <div class="confetti" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="slide-img" style="background-image:url('images/cover.png');opacity:.12"></div>
+      <div class="slide-content stagger">
+        <h1 class="gift-title">תודה רבה</h1>
+        <div class="gift-card">
+          <a class="qrbox" href="https://docs.google.com/forms/d/e/1FAIpQLSfu-z6hZlODAcU22E8T5SXCjXQmpqDFnvyKta0dL_FpXaSQhg/viewform" target="_blank" rel="noopener">
+            <img src="images/qr-ig.png" alt="QR לטופס קבלת המתנה" style="width:100%;height:100%;border-radius:12px;display:block;">
+          </a>
+          <div class="qr-caption">המתנה שלך מחכה כאן</div>
+        </div>
+        <a class="ig-handle" href="https://instagram.com/anna.ashkenazy" target="_blank" rel="noopener" aria-label="Instagram @anna.ashkenazy">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.35" cy="6.65" r="1.25" fill="currentColor"/>
+          </svg>
+          <span>@anna.ashkenazy</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- chrome -->
+<div class="counter" id="counter" title="קפיצה לשקף (G)"><b id="cNow">01</b> / <span id="cAll">30</span></div>
+<div class="goto" id="gotoBox"><input id="gotoInput" type="number" min="1" placeholder="#"><span class="ghint">Enter לקפיצה · Esc ביטול</span></div>
+<div class="goto-overlay" id="gotoOverlay"><div class="num"><span id="gotoNum"></span><small>Enter לקפיצה</small></div></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="hint">← → / רווח · גלילה · החלקה · הקלידי מספר → Enter · F למסך מלא</div>
+
+<!-- full mode (fullscreen) -->
+<button class="fs-toggle" id="fsToggle" title="מסך מלא (F)">
+  <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+  <span id="fsLabel">מסך מלא</span>
+</button>
+
+<!-- inline editing -->
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="מצב עריכה (E)">✏️</button>
+<div class="edit-banner" id="editBanner">מצב עריכה פעיל · לחצי על טקסט · Ctrl+S לשמירה</div>
+
+<script>
+/* ===========================================================
+   SLIDE CONTROLLER — fixed-stage scaling + nav (cross-dissolve)
+   =========================================================== */
+class Deck{
+    constructor(){
+        this.slides=[...document.querySelectorAll('.slide')];
+        this.stage=document.getElementById('deckStage');
+        this.fill=document.getElementById('progressFill');
+        this.cNow=document.getElementById('cNow');
+        this.i=0;this.lock=false;
+        document.getElementById('cAll').textContent=String(this.slides.length).padStart(2,'0');
+        this.scale();window.addEventListener('resize',()=>this.scale());
+        this.bindNav();this.show(0,0);
+    }
+    scale(){
+        const f=Math.min(innerWidth/1920,innerHeight/1080);
+        const x=(innerWidth-1920*f)/2, y=(innerHeight-1080*f)/2;
+        this.stage.style.transform=`translate(${x}px,${y}px) scale(${f})`;
+    }
+    show(n,dir){
+        n=Math.max(0,Math.min(n,this.slides.length-1));
+        if(n===this.i && dir!==0) return;
+        this.i=n;
+        this.slides.forEach((s,k)=>{s.classList.toggle('active',k===n);s.classList.toggle('visible',k===n);});
+        this.fill.style.width=((n+1)/this.slides.length*100)+'%';
+        this.cNow.textContent=String(n+1).padStart(2,'0');
+    }
+    go(step){
+        if(this.lock) return;
+        this.lock=true;setTimeout(()=>this.lock=false,540);
+        this.show(this.i+step,step);
+    }
+    bindNav(){
+        addEventListener('keydown',e=>{
+            if(document.body.classList.contains('editing')) return;
+            if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.go(1);}
+            if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.go(-1);}
+            if(e.key==='Home'){this.show(0,-1);} if(e.key==='End'){this.show(this.slides.length-1,1);}
+        });
+        let wt=0;
+        addEventListener('wheel',e=>{const now=Date.now();if(now-wt<460)return;if(Math.abs(e.deltaY)<24)return;wt=now;this.go(e.deltaY>0?1:-1);},{passive:true});
+        let sx=0,sy=0;
+        addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+        addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+            if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){this.go(dx>0?-1:1);}
+            else if(Math.abs(dy)>60){this.go(dy>0?-1:1);}
+        },{passive:true});
+        this.stage.addEventListener('click',e=>{if(document.body.classList.contains('editing'))return;
+            const x=e.clientX/innerWidth; if(x>0.62)this.go(-1); else if(x<0.38)this.go(1);});
+    }
+}
+const deck=new Deck();
+
+/* ===========================================================
+   SLIDE 7 — shopping-cart physics. Tags free-fall under gravity,
+   bounce off the basket walls/corners, and stack up at the bottom.
+   Replays each time the slide becomes active.
+   =========================================================== */
+(function cartPhysics(){
+    const slide=document.getElementById('slide-cart'); if(!slide) return;
+    const art=slide.querySelector('.cart-art');
+    const chips=[...slide.querySelectorAll('.cart-items .chip')];
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf=0, bodies=[];
+
+    /* basket corners in the SVG viewBox — must match the <path> trapezoid */
+    const VB=680, VBH=600, TL={x:165,y:150}, TR={x:655,y:150}, BR={x:560,y:425}, BL={x:250,y:425};
+    function geom(){
+        /* <svg> has no offsetLeft/Top — derive its box from CSS instead */
+        const s=art.clientWidth/VB, ox=parseFloat(getComputedStyle(art).left)||0;
+        const oy=slide.querySelector('.cart-scene').clientHeight - VBH*s;   /* bottom:0 */
+        const P=p=>({x:ox+p.x*s, y:oy+p.y*s});
+        return {tl:P(TL),tr:P(TR),br:P(BR),bl:P(BL)};
+    }
+    function setup(){
+        const g=geom(), topY=g.tl.y, floorY=g.bl.y;
+        const lW=y=>g.tl.x+(g.bl.x-g.tl.x)*(y-topY)/(floorY-topY);
+        const rW=y=>g.tr.x+(g.br.x-g.tr.x)*(y-topY)/(floorY-topY);
+        const cx=(g.tl.x+g.tr.x)/2, gap=2;
+        bodies=chips.map((el,i)=>({el,w:el.offsetWidth,h:el.offsetHeight,
+            x:cx,y:0,vx:0,vy:0,a:0,av:0,rested:false,started:false,slot:i,relAt:i*620}));
+        const restY=(b,k)=>floorY-bodies.slice(0,k).reduce((s,o)=>s+o.h+gap,0)-b.h/2;
+        return {topY,floorY,lW,rW,cx,restY};
+    }
+    const place=b=>b.el.style.transform=`translate(${b.x-b.w/2}px,${b.y-b.h/2}px) rotate(${b.a}rad)`;
+    function reset(){cancelAnimationFrame(raf);raf=0;
+        bodies.forEach(b=>{b.el.style.opacity='0';b.el.style.transform='translate(-300px,-400px)';});}
+    function start(){
+        cancelAnimationFrame(raf);
+        const env=setup();
+        if(reduce){bodies.forEach((b,k)=>{b.x=env.cx;b.y=env.restY(b,k);b.a=0;b.el.style.opacity='1';place(b);});return;}
+        bodies.forEach(b=>{b.el.style.opacity='0';});
+        const t0=performance.now(), G=0.42, REST=0.42, WALL=0.5, FRIC=0.86;
+        function frame(now){
+            const t=now-t0; let moving=false;
+            for(const b of bodies){
+                if(t<b.relAt){moving=true;continue;}
+                if(!b.started){           /* spawn above the mouth, aimed at a corner */
+                    b.started=true; b.el.style.opacity='1';
+                    const dir=b.slot%2?-1:1;
+                    b.x=env.cx+dir*(20+b.slot*5); b.y=env.topY-70;
+                    b.vx=-dir*(1.5+Math.abs(b.slot-2)*0.35); b.vy=0; b.av=dir*0.03;
+                }
+                if(b.rested){place(b);continue;}
+                moving=true;
+                /* gentle tip: damp the spin and clamp the tilt so tags settle,
+                   never whirl around */
+                b.av*=0.96; b.vy+=G; b.x+=b.vx; b.y+=b.vy; b.a+=b.av;
+                if(b.a>0.4)b.a=0.4; else if(b.a<-0.4)b.a=-0.4;
+                if(b.y>env.topY){          /* once inside, bounce off the slanted walls */
+                    const l=env.lW(b.y), r=env.rW(b.y);
+                    if(b.x<l){b.x=l; b.vx=Math.abs(b.vx)*WALL; b.av+=0.015;}
+                    else if(b.x>r){b.x=r; b.vx=-Math.abs(b.vx)*WALL; b.av-=0.015;}
+                }
+                const ry=env.restY(b,b.slot);
+                if(b.y>=ry){
+                    b.y=ry;
+                    if(b.vy<2.4){b.rested=true;b.vx=0;b.vy=0;b.av=0;b.a=(b.slot%2?1:-1)*0.04;}
+                    else{b.vy=-b.vy*REST; b.vx*=FRIC; b.av*=0.7;}
+                }
+                place(b);
+            }
+            if(moving) raf=requestAnimationFrame(frame);
+        }
+        raf=requestAnimationFrame(frame);
+    }
+    new MutationObserver(()=>{slide.classList.contains('active')?start():reset();})
+        .observe(slide,{attributes:true,attributeFilter:['class']});
+    requestAnimationFrame(()=>{slide.classList.contains('active')?start():reset();});
+})();
+
+/* ===========================================================
+   JUMP-TO-SLIDE — type a number then Enter (big overlay), or
+   click the counter / press G to use the input box.
+   =========================================================== */
+(function gotoNav(){
+    const counter=document.getElementById('counter');
+    const box=document.getElementById('gotoBox');
+    const input=document.getElementById('gotoInput');
+    const overlay=document.getElementById('gotoOverlay');
+    const num=document.getElementById('gotoNum');
+    const total=deck.slides.length;
+    let buf='', timer=null;
+    input.max=total;
+
+    const jump=n=>{n=Math.max(1,Math.min(total,n|0))-1; deck.show(n, n>=deck.i?1:-1);};
+    const clearBuf=()=>{buf=''; overlay.classList.remove('show'); clearTimeout(timer);};
+    const armTimer=()=>{clearTimeout(timer); timer=setTimeout(clearBuf,1800);};
+    const openBox=()=>{box.classList.add('show'); input.value=''; input.focus();};
+    const closeBox=()=>{box.classList.remove('show'); input.blur();};
+
+    counter.addEventListener('click',openBox);
+    input.addEventListener('keydown',e=>{e.stopPropagation();
+        if(e.key==='Enter'){const v=parseInt(input.value,10); if(v)jump(v); closeBox();}
+        else if(e.key==='Escape')closeBox();});
+    input.addEventListener('blur',()=>setTimeout(()=>box.classList.remove('show'),150));
+
+    addEventListener('keydown',e=>{
+        if(document.body.classList.contains('editing'))return;
+        if(document.activeElement===input)return;
+        if((e.key==='g'||e.key==='G')){e.preventDefault();openBox();return;}
+        if(/^[0-9]$/.test(e.key)){buf=(buf+e.key).slice(-3); num.textContent=buf; overlay.classList.add('show'); armTimer();}
+        else if(e.key==='Enter'&&buf){jump(parseInt(buf,10)); clearBuf();}
+        else if(e.key==='Backspace'&&buf){e.preventDefault(); buf=buf.slice(0,-1); buf?(num.textContent=buf,armTimer()):clearBuf();}
+        else if(e.key==='Escape')clearBuf();
+    });
+})();
+
+/* ===========================================================
+   INLINE EDITING — hover hotzone / E key, localStorage autosave
+   =========================================================== */
+const editor={
+    isActive:false,
+    sel:'.h-title,.h-mid,.h-sub,.lead,.anchor,.kicker,.chip,.bubble,.meet-head,.meet-line,.c-h,.c-p,.c-idx,.qrow,.brow,.tx,.tag,.sh,.se,.sl,.tagline,.sec-title,.sec-sub,.n-label,.qbig,.qtr,.qbut,.t,.cbox,.ap-item,.gift-kicker,.gift-title,.gift-sub,.qr-caption,.ig-handle span,h1',
+    toggle(){this.isActive=!this.isActive;document.body.classList.toggle('editing',this.isActive);
+        document.getElementById('editToggle').classList.toggle('active',this.isActive);
+        document.getElementById('editBanner').classList.toggle('show',this.isActive);
+        document.querySelectorAll(this.sel).forEach(el=>el.setAttribute('contenteditable',this.isActive));
+        if(!this.isActive)this.save();},
+    save(){const d={};document.querySelectorAll(this.sel).forEach((el,k)=>d[k]=el.innerHTML);
+        localStorage.setItem('goalDeckEdits_v2',JSON.stringify(d));},
+    load(){try{const d=JSON.parse(localStorage.getItem('goalDeckEdits_v2')||'null');if(!d)return;
+        document.querySelectorAll(this.sel).forEach((el,k)=>{if(d[k]!=null)el.innerHTML=d[k];});}catch(e){}},
+    download(){const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+        const b=new Blob([html],{type:'text/html'});const a=document.createElement('a');
+        a.href=URL.createObjectURL(b);a.download='slides.html';a.click();}
+};
+editor.load();
+
+const hotzone=document.getElementById('editHotzone'),editToggle=document.getElementById('editToggle');
+let hideT=null;
+hotzone.addEventListener('mouseenter',()=>{clearTimeout(hideT);editToggle.classList.add('show');});
+hotzone.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)editToggle.classList.remove('show');},400);});
+editToggle.addEventListener('mouseenter',()=>clearTimeout(hideT));
+editToggle.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)editToggle.classList.remove('show');},400);});
+editToggle.addEventListener('click',()=>editor.toggle());
+hotzone.addEventListener('click',()=>editor.toggle());
+addEventListener('keydown',e=>{
+    if((e.key==='e'||e.key==='E')&&!e.target.getAttribute('contenteditable')){editor.toggle();}
+    if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();editor.save();
+        const b=document.getElementById('editBanner');b.textContent='נשמר ✓';b.classList.add('show');
+        setTimeout(()=>{b.textContent='מצב עריכה פעיל · לחצי על טקסט · Ctrl+S לשמירה';if(!editor.isActive)b.classList.remove('show');},1200);}
+    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='s'||e.key==='S')){e.preventDefault();editor.download();}
+});
+
+/* ===========================================================
+   FULL MODE — fullscreen toggle (F key / button)
+   =========================================================== */
+const fsToggle=document.getElementById('fsToggle'),fsLabel=document.getElementById('fsLabel');
+function toggleFullscreen(){
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+        (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else{
+        const el=document.documentElement;
+        (el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+    }
+}
+function syncFsLabel(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);
+    fsLabel.textContent=on?'יציאה ממסך מלא':'מסך מלא';}
+fsToggle.addEventListener('click',toggleFullscreen);
+document.addEventListener('fullscreenchange',syncFsLabel);
+document.addEventListener('webkitfullscreenchange',syncFsLabel);
+addEventListener('keydown',e=>{
+    if(document.body.classList.contains('editing'))return;
+    if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.target.getAttribute('contenteditable')){
+        e.preventDefault();toggleFullscreen();}
+});
+</script>
+</body>
+</html>
